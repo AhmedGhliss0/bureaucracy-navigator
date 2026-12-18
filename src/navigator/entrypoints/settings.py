@@ -34,7 +34,8 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen2.5:7b"
     ollama_base_url: str = "http://localhost:11434"
 
-    refusal_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
+    # Read off the evaluation sweep for the cosine reranker (ADR-0007, docs/experiments.md).
+    refusal_threshold: float = Field(default=0.45, ge=0.0, le=1.0)
     final_sources: int = Field(default=5, ge=1, le=10)
 
     allowlist_path: Path = Path("sources/allowlist.yaml")

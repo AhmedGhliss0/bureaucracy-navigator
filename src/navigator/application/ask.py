@@ -38,7 +38,7 @@ class AskConfig:
     candidates_per_retriever: int = 30
     fused_candidates: int = 30
     final_sources: int = 5
-    refusal_threshold: float = 0.35
+    refusal_threshold: float = 0.45
     rrf_k: int = 60
 
 
