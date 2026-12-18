@@ -1,15 +1,37 @@
-# Official sources only. The crawler refuses any URL whose host is not listed here, follows no
-# off-domain links, respects robots.txt and the per-domain rate limit. Fill at step 1.
+# Official sources only (ADR-0002). The crawler refuses any URL whose host is not listed here,
+# follows no off-domain links, respects robots.txt and keeps 2 seconds between requests per host.
+#
+# Not listed on purpose: make-it-in-germany.com sits behind a browser-verification wall that
+# refuses non-browser clients. We do not work around bot protection; we use the primary
+# authorities instead (Berlin service portal, BAMF, Federal Ministry of Health).
 domains:
   - host: service.berlin.de
     rate_limit_per_minute: 10
   - host: www.berlin.de
     rate_limit_per_minute: 10
-  - host: www.make-it-in-germany.com
-    rate_limit_per_minute: 10
   - host: www.bamf.de
     rate_limit_per_minute: 10
-  - host: www.arbeitsagentur.de
+  - host: www.bundesgesundheitsministerium.de
     rate_limit_per_minute: 10
 
-pages: []   # explicit URL list per topic, added at step 1
+# Explicit page list per topic. Every eval gold_url must be one of these.
+pages:
+  # Anmeldung (registration of residence)
+  - url: https://service.berlin.de/dienstleistung/120686/
+    topic: anmeldung
+  # EU Blue Card and related residence titles
+  - url: https://service.berlin.de/dienstleistung/324659/
+    topic: blue-card
+  - url: https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html
+    topic: blue-card
+  - url: https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/zuwandererdrittstaaten-node.html
+    topic: blue-card
+  - url: https://service.berlin.de/dienstleistung/326233/
+    topic: fiktionsbescheinigung
+  - url: https://service.berlin.de/dienstleistung/324280/
+    topic: settlement-permit
+  - url: https://service.berlin.de/dienstleistung/305304/
+    topic: skilled-worker-permit
+  # Statutory health insurance
+  - url: https://www.bundesgesundheitsministerium.de/en/topics/health-insurance/statutory-health-insurance.html
+    topic: krankenkasse
