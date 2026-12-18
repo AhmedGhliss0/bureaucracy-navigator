@@ -1,0 +1,15 @@
+# Official sources only. The crawler refuses any URL whose host is not listed here, follows no
+# off-domain links, respects robots.txt and the per-domain rate limit. Fill at step 1.
+domains:
+  - host: service.berlin.de
+    rate_limit_per_minute: 10
+  - host: www.berlin.de
+    rate_limit_per_minute: 10
+  - host: www.make-it-in-germany.com
+    rate_limit_per_minute: 10
+  - host: www.bamf.de
+    rate_limit_per_minute: 10
+  - host: www.arbeitsagentur.de
+    rate_limit_per_minute: 10
+
+pages: []   # explicit URL list per topic, added at step 1

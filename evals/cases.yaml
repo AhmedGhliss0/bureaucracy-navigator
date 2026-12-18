@@ -1,0 +1,18 @@
+# Evaluation cases: the specification of the product, written before retrieval code (ADR-0001).
+#
+# category:   answerable | unanswerable | multi-hop | german-term | injection
+# language:   en | de
+# gold_url:   must be listed in sources/allowlist.yaml
+# gold_quote: the exact paragraph from the page that answers the question (copy, do not paraphrase)
+# expected:   short expected answer, or "refuse" for unanswerable cases
+#
+# Target for step 1: 40 cases, at least 6 per category, across Anmeldung, Blue Card, Krankenkasse.
+
+- id: anmeldung-deadline-001
+  category: answerable
+  language: en
+  topic: anmeldung
+  question: "How many days after moving into a flat in Berlin do I have to register my address?"
+  gold_url: "https://service.berlin.de/dienstleistung/120686/"
+  gold_quote: "<paste the exact sentence from the page>"
+  expected: "within 14 days of moving in"
