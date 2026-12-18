@@ -1,0 +1,52 @@
+# Checklist rules: data, not code (ADR-0008). Every step links the official page it comes from.
+# Conditions: all of `when_all` must hold and, if present, at least one of `when_any`.
+# Operators: eq, neq, in, lt, lte, gt, gte, is_set. Deadlines: `days` after the date in `after`.
+#
+# Facts the rules understand:
+#   moves_to_germany (bool), move_in_date (date), citizenship (eu | non_eu),
+#   employment_start (date), residence_title (national_visa | blue_card | other), visa_expiry (date)
+version: "0.1.0"
+rules:
+  - id: anmeldung
+    when_all:
+      - { field: moves_to_germany, op: eq, value: true }
+    steps:
+      - id: register-address
+        title:
+          en: "Register your address at the Bürgeramt (Anmeldung), within 14 days of moving in"
+          de: "Wohnung beim Bürgeramt anmelden, innerhalb von 14 Tagen nach dem Einzug"
+        source_url: "https://service.berlin.de/dienstleistung/120686/"
+        deadline: { after: move_in_date, days: 14 }
+
+  - id: health-insurance
+    when_all:
+      - { field: employment_start, op: is_set }
+    steps:
+      - id: choose-health-insurer
+        title:
+          en: "Choose a statutory health insurer and tell your employer, within 14 days of starting work"
+          de: "Gesetzliche Krankenkasse wählen und dem Arbeitgeber mitteilen, innerhalb von 14 Tagen nach Arbeitsbeginn"
+        source_url: "https://www.bundesgesundheitsministerium.de/en/topics/health-insurance/statutory-health-insurance.html"
+        deadline: { after: employment_start, days: 14 }
+
+  - id: blue-card-from-national-visa
+    when_all:
+      - { field: citizenship, op: in, value: [non_eu] }
+      - { field: residence_title, op: eq, value: national_visa }
+      - { field: visa_expiry, op: is_set }
+    steps:
+      - id: apply-blue-card
+        title:
+          en: "Apply online for the EU Blue Card at the Berlin immigration office, at the earliest 4 months before the visa expires"
+          de: "Blaue Karte EU online beim Landesamt für Einwanderung beantragen, frühestens 4 Monate vor Ablauf des Visums"
+        source_url: "https://service.berlin.de/dienstleistung/324659/"
+
+  - id: blue-card-job-change
+    when_all:
+      - { field: residence_title, op: eq, value: blue_card }
+    steps:
+      - id: report-employer-change
+        title:
+          en: "Report a change of employer to the immigration office during the first 12 months of the Blue Card"
+          de: "Arbeitgeberwechsel in den ersten 12 Monaten der Blauen Karte EU der Ausländerbehörde melden"
+        source_url: "https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html"
