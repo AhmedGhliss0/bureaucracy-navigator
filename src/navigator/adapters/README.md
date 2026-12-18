@@ -10,7 +10,7 @@ Postgres, HTTP, model runtimes, YAML files.
 | `memory.py` | `InMemoryIndex` | DocumentStore, LexicalSearch (token overlap), VectorSearch (cosine); the test double and the zero-dependency demo |
 | `postgres/` | `PostgresIndex` | the same three ports on Postgres 16 with full-text search and pgvector; `schema.py` owns the DDL, `query.py` turns a question into an OR `tsquery` |
 | `embedders.py` | `HashEmbedder`, `FastembedEmbedder`, `CohereEmbedder` | Embedder |
-| `rerankers.py` | `OverlapReranker`, `FastembedReranker` (cross-encoder), `CohereReranker` | Reranker |
+| `rerankers.py` | `CosineReranker` (default: stored embeddings, one SQL lookup), `FastembedReranker` (cross-encoder, slow on CPU), `CohereReranker`, `OverlapReranker` (tests) | Reranker |
 | `llm.py` | `FakeLlm`, `OpenAICompatibleLlm` (Mistral, Groq), `OllamaLlm` | LlmProvider |
 | `fetcher.py` | `HttpxFetcher` (robots.txt, per-host delay, descriptive user agent) | PageFetcher |
 | `extraction.py` | `BeautifulSoupExtractor` (HTML to heading-pathed sections) | SectionExtractor |

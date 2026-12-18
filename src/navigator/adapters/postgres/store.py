@@ -136,6 +136,20 @@ class PostgresIndex:
             rows = cur.fetchall()
         return [_scored(row, "vector") for row in rows]
 
+    def similarities(
+        self, embedding: Sequence[float], chunk_ids: Sequence[str]
+    ) -> dict[str, float]:
+        if not chunk_ids:
+            return {}
+        with self._pool.connection() as conn, conn.cursor(row_factory=tuple_row) as cur:
+            cur.execute(
+                "SELECT chunk_id, 1 - (embedding <=> %s::vector) FROM chunks "
+                "WHERE chunk_id = ANY(%s)",
+                (list(embedding), list(chunk_ids)),
+            )
+            rows = cur.fetchall()
+        return {str(cid): float(score) for cid, score in rows}
+
 
 def _configure(conn: Connection[Any]) -> None:
     """Run on every new pooled connection. The extension must exist before the vector type

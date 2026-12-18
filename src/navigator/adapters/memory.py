@@ -70,6 +70,15 @@ class InMemoryIndex:
         scored.sort(key=lambda sc: (-sc.score, sc.chunk.chunk_id))
         return scored[:limit]
 
+    def similarities(
+        self, embedding: Sequence[float], chunk_ids: Sequence[str]
+    ) -> dict[str, float]:
+        return {
+            cid: _cosine(embedding, self.entries[cid].embedding)
+            for cid in chunk_ids
+            if cid in self.entries
+        }
+
 
 def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
     dot = sum(x * y for x, y in zip(a, b, strict=True))

@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 StoreKind = Literal["memory", "postgres"]
 EmbedderKind = Literal["hash", "local", "cohere"]
-RerankerKind = Literal["overlap", "local", "cohere"]
+RerankerKind = Literal["cosine", "overlap", "local", "cohere"]
 LlmKind = Literal["fake", "mistral", "groq", "ollama"]
 
 
@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     store: StoreKind = "memory"
     database_url: str = "postgresql://navigator:navigator@localhost:5440/navigator"
     embedder: EmbedderKind = "hash"
-    reranker: RerankerKind = "overlap"
+    reranker: RerankerKind = "cosine"
     llm_provider: LlmKind = "fake"
     embedding_dimension: int = 384  # for hash and cohere; local models probe their own
     local_embedding_model: str = "jinaai/jina-embeddings-v2-base-de"

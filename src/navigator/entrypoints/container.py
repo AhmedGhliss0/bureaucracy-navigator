@@ -20,12 +20,17 @@ from navigator.adapters.llm import (
 )
 from navigator.adapters.memory import InMemoryIndex
 from navigator.adapters.postgres.store import PostgresIndex
-from navigator.adapters.rerankers import CohereReranker, FastembedReranker, OverlapReranker
+from navigator.adapters.rerankers import (
+    CohereReranker,
+    CosineReranker,
+    FastembedReranker,
+    OverlapReranker,
+)
 from navigator.adapters.rules_loader import load_rules
 from navigator.application.ask import AskConfig, AskPipeline
 from navigator.application.crawl import Crawler
 from navigator.application.index import Indexer
-from navigator.application.ports import Embedder, LlmProvider, Reranker
+from navigator.application.ports import Embedder, LlmProvider, Reranker, VectorSearch
 from navigator.domain.allowlist import Allowlist
 from navigator.domain.checklist import Rule
 from navigator.entrypoints.settings import Settings
@@ -56,7 +61,7 @@ def build(settings: Settings | None = None) -> Services:
     settings = settings or Settings()
     embedder = _embedder(settings)
     index = _index(settings, embedder.dimension)
-    reranker = _reranker(settings)
+    reranker = _reranker(settings, embedder, index)
     llm = _llm(settings)
     pipeline = AskPipeline(
         lexical=index,
@@ -102,12 +107,14 @@ def _embedder(settings: Settings) -> Embedder:
     return HashEmbedder(settings.embedding_dimension)
 
 
-def _reranker(settings: Settings) -> Reranker:
+def _reranker(settings: Settings, embedder: Embedder, index: VectorSearch) -> Reranker:
     if settings.reranker == "local":
         return FastembedReranker(settings.local_reranker_model)
     if settings.reranker == "cohere":
         return CohereReranker(settings.cohere_api_key)
-    return OverlapReranker()
+    if settings.reranker == "overlap":
+        return OverlapReranker()
+    return CosineReranker(embedder, index)
 
 
 def _llm(settings: Settings) -> LlmProvider:

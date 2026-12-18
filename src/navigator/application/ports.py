@@ -62,6 +62,16 @@ class LexicalSearch(Protocol):
 class VectorSearch(Protocol):
     def search_vector(self, embedding: Sequence[float], *, limit: int) -> list[ScoredChunk]: ...
 
+    def similarities(
+        self, embedding: Sequence[float], chunk_ids: Sequence[str]
+    ) -> dict[str, float]:
+        """Cosine similarity of the stored embedding of each id to `embedding`.
+
+        Lets a reranker reuse the vectors that are already in the store instead of embedding
+        the candidate texts again. Unknown ids are simply absent from the result.
+        """
+        ...
+
 
 class PageFetcher(Protocol):
     """Fetches one page politely. Allow-list enforcement happens in the use case, not here."""

@@ -55,3 +55,14 @@ def test_reindex_with_force_replaces_chunks(pg_index: PostgresIndex, corpus: lis
     before = pg_index.count_chunks()
     assert Indexer(pg_index, HashEmbedder(64)).index(corpus[0], force=True) > 0
     assert pg_index.count_chunks() == before
+
+
+def test_similarities_return_cosine_for_known_ids_only(pg_index: PostgresIndex):
+    query = HashEmbedder(64).embed_queries(["Anmeldung Frist Einzug"])[0]
+    top = pg_index.search_vector(query, limit=3)
+    ids = [sc.chunk.chunk_id for sc in top]
+    result = pg_index.similarities(query, [*ids, "missing:0000"])
+    assert set(result) == set(ids)
+    for sc in top:  # the same number the vector search reported for that chunk
+        assert abs(result[sc.chunk.chunk_id] - sc.score) < 1e-6
+    assert pg_index.similarities(query, []) == {}

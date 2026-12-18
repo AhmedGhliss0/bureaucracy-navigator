@@ -1,8 +1,12 @@
 """Reranker adapters. All return scores in [0, 1] so one refusal threshold applies to all.
 
-- OverlapReranker: deterministic lexical overlap; the fallback and the test double.
-- FastembedReranker: BAAI/bge-reranker-v2-m3 cross-encoder on CPU (optional extra `local`).
-- CohereReranker: Cohere Rerank 3.5 over HTTP, free trial key for the live demo.
+- OverlapReranker: deterministic lexical overlap; the test double.
+- CosineReranker: re-scores candidates with the stored embeddings; the CPU-friendly default
+  (docs/experiments.md shows why: the vector stage is the strongest and the cross-encoder
+  costs over a minute per question on a laptop CPU).
+- FastembedReranker: BAAI/bge-reranker-v2-m3 cross-encoder on CPU (optional extra `local`);
+  the quality ceiling, used offline.
+- CohereReranker: Cohere Rerank 3.5 over HTTP, free trial key.
 """
 
 from __future__ import annotations
@@ -13,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from navigator.application.ports import Embedder, VectorSearch
 from navigator.domain.models import Chunk, ScoredChunk
 from navigator.domain.text import content_tokens
 
@@ -27,6 +32,31 @@ class OverlapReranker:
             have = content_tokens(chunk.embedding_text)
             score = len(wanted & have) / len(wanted) if wanted else 0.0
             scored.append(ScoredChunk(chunk, score, "rerank"))
+        scored.sort(key=lambda sc: (-sc.score, sc.chunk.chunk_id))
+        return scored[:top_k]
+
+
+class CosineReranker:
+    """Order the fused candidates by cosine similarity between the query embedding and each
+    chunk's stored embedding. One query embedding and one SQL lookup; no second model.
+
+    Negative similarities are clamped to 0 so every reranker reports scores in [0, 1] and the
+    refusal threshold keeps one meaning (ADR-0005, ADR-0007).
+    """
+
+    def __init__(self, embedder: Embedder, vectors: VectorSearch) -> None:
+        self._embedder = embedder
+        self._vectors = vectors
+
+    def rerank(self, query: str, chunks: Sequence[Chunk], *, top_k: int) -> list[ScoredChunk]:
+        if not chunks:
+            return []
+        query_vector = self._embedder.embed_queries([query])[0]
+        similarity = self._vectors.similarities(query_vector, [c.chunk_id for c in chunks])
+        scored = [
+            ScoredChunk(chunk, max(0.0, similarity.get(chunk.chunk_id, 0.0)), "rerank")
+            for chunk in chunks
+        ]
         scored.sort(key=lambda sc: (-sc.score, sc.chunk.chunk_id))
         return scored[:top_k]
 

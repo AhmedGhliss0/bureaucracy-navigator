@@ -39,7 +39,7 @@ ENV PATH="/app/.venv/bin:$PATH" \
     FASTEMBED_CACHE_PATH=/home/app/.cache/fastembed \
     NAVIGATOR_STORE=postgres \
     NAVIGATOR_EMBEDDER=local \
-    NAVIGATOR_RERANKER=local
+    NAVIGATOR_RERANKER=cosine
 
 USER app
 # 7860 is the port Hugging Face Spaces expects; any other host just maps it.
