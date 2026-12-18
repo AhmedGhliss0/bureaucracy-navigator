@@ -1,0 +1,43 @@
+# Local Postgres with pgvector for development and evaluation. `docker compose up -d db` is all
+# the five-minute run needs: the API and CLI run from the uv environment on the host.
+#
+# The optional `app` profile runs the API from the Dockerfile as well, for an all-container
+# demo: `docker compose --profile app up --build`. First start downloads about 1 GB of model
+# files into the `models` volume. Index the corpus once with
+# `docker compose --profile app run --rm app navigator crawl`.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: navigator
+      POSTGRES_PASSWORD: navigator
+      POSTGRES_DB: navigator
+    ports:
+      - "5440:5432"   # 5432/5433 are often taken by other local databases
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U navigator -d navigator"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    profiles: ["app"]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NAVIGATOR_DATABASE_URL: postgresql://navigator:navigator@db:5432/navigator
+      NAVIGATOR_LLM_PROVIDER: ${NAVIGATOR_LLM_PROVIDER:-fake}
+      NAVIGATOR_MISTRAL_API_KEY: ${NAVIGATOR_MISTRAL_API_KEY:-}
+      NAVIGATOR_GROQ_API_KEY: ${NAVIGATOR_GROQ_API_KEY:-}
+    ports:
+      - "7860:7860"
+    volumes:
+      - models:/home/app/.cache/fastembed
+
+volumes:
+  pgdata:
+  models:
