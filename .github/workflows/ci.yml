@@ -109,9 +109,10 @@ jobs:
           ignore-unfixed: true
 
   image:
+    # No job-level guard: hashFiles() is only available in step-level `if`, and a job-level
+    # use is a workflow-file error that fails the whole run before any job starts.
     name: build image and scan it
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('Dockerfile') != '' }}
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t local/navigator:${{ github.sha }} .
