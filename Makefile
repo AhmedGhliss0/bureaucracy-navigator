@@ -30,7 +30,7 @@ test-all: ## all tests including Testcontainers integration
 
 security: ## bandit, pip-audit, gitleaks, trivy
 	uv run bandit -c pyproject.toml -q -r src
-	uv export --frozen --no-dev --format requirements-txt -o requirements-lock.txt
+	uv export --frozen --no-dev --no-emit-project --format requirements-txt -o requirements-lock.txt
 	uv run pip-audit -r requirements-lock.txt --strict
 	gitleaks detect --source . --redact
 	trivy fs --severity HIGH,CRITICAL --exit-code 1 .
