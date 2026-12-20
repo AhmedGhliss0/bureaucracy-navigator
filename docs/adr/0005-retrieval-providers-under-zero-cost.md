@@ -1,6 +1,6 @@
 # ADR 0005: Retrieval providers under the zero-cost rule
 
-Date: 2026-12-18   Status: proposed   Author: Ahmed Ghliss (drafted with Claude)
+Date: 2026-12-18   Status: accepted 2026-12-20   Author: Ahmed Ghliss (drafted with Claude)
 
 ## Context
 

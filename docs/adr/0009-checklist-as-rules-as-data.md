@@ -1,6 +1,6 @@
 # ADR 0009: Personal checklists from rules-as-data, not from the language model
 
-Date: 2026-12-18   Status: proposed   Author: Ahmed Ghliss (drafted with Claude)
+Date: 2026-12-18   Status: accepted 2026-12-20   Author: Ahmed Ghliss (drafted with Claude)
 
 ## Context
 

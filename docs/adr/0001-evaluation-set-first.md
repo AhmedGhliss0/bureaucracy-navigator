@@ -1,6 +1,6 @@
 # ADR 0001: Write the evaluation set before the retrieval code
 
-Date: 2026-12-18   Status: proposed   Author: Ahmed Ghliss (drafted with Claude)
+Date: 2026-12-18   Status: accepted 2026-12-20   Author: Ahmed Ghliss (drafted with Claude)
 
 ## Context
 

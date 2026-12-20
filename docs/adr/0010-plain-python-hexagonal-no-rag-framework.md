@@ -1,6 +1,6 @@
 # ADR 0010: Plain Python with enforced layers instead of a RAG framework
 
-Date: 2026-12-18   Status: proposed   Author: Ahmed Ghliss (drafted with Claude)
+Date: 2026-12-18   Status: accepted 2026-12-20   Author: Ahmed Ghliss (drafted with Claude)
 
 ## Context
 

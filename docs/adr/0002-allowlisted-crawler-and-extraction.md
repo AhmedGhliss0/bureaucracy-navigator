@@ -1,6 +1,6 @@
 # ADR 0002: Allow-listed crawler with explicit HTML extraction
 
-Date: 2026-12-18   Status: proposed   Author: Ahmed Ghliss (drafted with Claude)
+Date: 2026-12-18   Status: accepted 2026-12-20   Author: Ahmed Ghliss (drafted with Claude)
 
 ## Context
 
