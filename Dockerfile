@@ -7,7 +7,7 @@
 # Build:  docker build -t navigator:dev .
 # Run:    docker run --rm -p 7860:7860 -e NAVIGATOR_DATABASE_URL=... navigator:dev
 
-FROM python:3.12-slim-bookworm AS builder
+FROM python:3.15-slim-bookworm AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.13.9 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev --no-editable --extra local
 
 
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 RUN groupadd --system app \
     && useradd --system --gid app --create-home --home-dir /home/app app
 WORKDIR /app
