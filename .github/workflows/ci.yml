@@ -96,7 +96,7 @@ jobs:
           uv export --frozen --no-dev --no-emit-project --format requirements-txt -o requirements-lock.txt
           uv run pip-audit -r requirements-lock.txt --strict
       - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: trivy filesystem scan
